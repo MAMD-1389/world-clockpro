@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html class="dark" lang="fa">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>World Clock Pro</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "glass-fill": "rgba(255, 255, 255, 0.03)",
+          "surface-container-lowest": "#0e0e0e",
+          "on-error": "#690005",
+          "inverse-surface": "#e5e2e1",
+          "on-secondary-fixed-variant": "#38485a",
+          "tertiary-container": "#a96039",
+          "on-surface-variant": "#bdc9c8",
+          "glass-border": "rgba(255, 255, 255, 0.08)",
+          "on-primary-fixed": "#002020",
+          "outline": "#879392",
+          "surface-container-high": "#2a2a2a",
+          "primary": "#76d6d5",
+          "primary-fixed": "#93f2f2",
+          "surface-container-highest": "#353534",
+          "secondary-fixed-dim": "#b7c8de",
+          "secondary-container": "#3a4b5d",
+          "tertiary-fixed": "#ffdbcb",
+          "tertiary-fixed-dim": "#ffb692",
+          "surface-container": "#201f1f",
+          "error": "#ffb4ab",
+          "inverse-on-surface": "#313030",
+          "background": "#0B0B0B",
+          "on-secondary-container": "#a9bad0",
+          "surface": "#131313",
+          "on-primary": "#003737",
+          "surface-container-low": "#1c1b1b",
+          "on-secondary-fixed": "#0b1d2d",
+          "teal-accent": "#008080",
+          "on-tertiary-fixed-variant": "#733512",
+          "on-background": "#e5e2e1",
+          "surface-tint": "#76d6d5",
+          "on-primary-fixed-variant": "#004f4f",
+          "tertiary": "#ffb692",
+          "carbon-blue": "#1A2B3C",
+          "on-tertiary-fixed": "#341100",
+          "on-primary-container": "#e3fffe",
+          "primary-fixed-dim": "#76d6d5",
+          "secondary": "#b7c8de",
+          "on-secondary": "#213243",
+          "on-tertiary-container": "#fff9f7",
+          "on-error-container": "#ffdad6",
+          "surface-dim": "#131313",
+          "surface-variant": "#353534",
+          "primary-container": "#008080",
+          "inverse-primary": "#006a6a",
+          "surface-bright": "#3a3939",
+          "error-container": "#93000a",
+          "on-surface": "#e5e2e1",
+          "on-tertiary": "#552000",
+          "secondary-fixed": "#d2e4fb",
+          "outline-variant": "#3e4949",
+          "working": "#4ade80",
+          "sleeping": "#f87171",
+          "personal": "#ffb692"
+        },
+        borderRadius: { DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px", "2xl": "1rem", "3xl": "1.5rem" },
+        spacing: { "margin-mobile": "20px", unit: "8px", "margin-desktop": "64px", "stack-md": "16px", "stack-xl": "48px", gutter: "24px" },
+        fontFamily: { display: ["Space Grotesk"] },
+        fontSize: {
+          "headline-lg": ["32px", { lineHeight: "1.2", letterSpacing: "-0.02em", fontWeight: "500" }],
+          "time-display": ["42px", { lineHeight: "1.0", letterSpacing: "-0.01em", fontWeight: "300" }],
+          "headline-lg-mobile": ["24px", { lineHeight: "1.2", fontWeight: "500" }],
+          "label-caps": ["11px", { lineHeight: "1.0", letterSpacing: "0.1em", fontWeight: "600" }],
+          "display-lg": ["58px", { lineHeight: "1.05", letterSpacing: "-0.04em", fontWeight: "300" }],
+          "body-lg": ["18px", { lineHeight: "1.6", fontWeight: "400" }],
+          "body-md": ["15px", { lineHeight: "1.6", fontWeight: "400" }]
+        }
+      }
+    }
+  };
+</script>
+<style>
+  * { font-family: 'Space Grotesk', sans-serif; }
+  .material-symbols-outlined { font-family: 'Material Symbols Outlined'; font-weight: normal; font-style: normal; font-size: 24px; line-height: 1; letter-spacing: normal; text-transform: none; display: inline-block; white-space: nowrap; word-wrap: normal; direction: ltr; }
+  body { background-color: #0B0B0B; color: #e5e2e1; margin: 0; overflow-x: hidden; }
+  ::-webkit-scrollbar { display: none; }
+  * { scrollbar-width: none; }
+  .glass-panel { background-color: rgba(255,255,255,0.03); backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px); border: 1px solid rgba(255,255,255,0.08); box-shadow: 0px 20px 40px rgba(0,0,0,0.5); }
+  .ambient-glow { box-shadow: 0 0 40px 0px rgba(0,128,128,0.15); }
+  .map-bg { position: fixed; inset: 0; z-index: -1; opacity: 0.12; background-image: radial-gradient(circle at 30% 20%, rgba(118,214,213,0.25) 0%, transparent 60%), radial-gradient(circle at 80% 70%, rgba(26,43,60,0.5) 0%, transparent 60%); pointer-events: none; }
+  .huge-time { font-size: 18vw; font-weight: 300; line-height: 0.85; letter-spacing: -0.04em; background: linear-gradient(135deg,#ffffff 0%, rgba(255,255,255,0.65) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  @media (min-width: 768px) { .huge-time { font-size: 11vw; } }
+  .fade-in { animation: fadeIn .35s ease both; }
+  @keyframes fadeIn { from { opacity:0; transform: translateY(6px);} to {opacity:1; transform:none;} }
+  @media (prefers-reduced-motion: reduce) { .fade-in { animation: none; } * { transition: none !important; } }
+  input[type="range"].time-slider { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; border-radius: 999px; background: linear-gradient(90deg, #76d6d5 var(--pct,50%), rgba(255,255,255,0.1) var(--pct,50%)); outline: none; }
+  input[type="range"].time-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: #76d6d5; box-shadow: 0 0 0 6px rgba(118,214,213,0.18), 0 2px 8px rgba(0,0,0,0.6); cursor: pointer; border: 2px solid #0B0B0B; }
+  input[type="range"].time-slider::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #76d6d5; border: 2px solid #0B0B0B; cursor: pointer; }
+  .nav-link.active { background-color: #008080; color: #e3fffe; }
+  .toast { animation: toastIn .25s ease both, toastOut .3s ease 2.2s forwards; }
+  @keyframes toastIn { from { opacity:0; transform: translate(-50%,10px);} to {opacity:1; transform: translate(-50%,0);} }
+  @keyframes toastOut { to { opacity:0; transform: translate(-50%,10px); } }
+  a, button { -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 2px solid #76d6d5; outline-offset: 2px; }
+</style>
+</head>
+<body class="antialiased text-body-md min-h-screen relative">
+<div class="map-bg"></div>
+<div id="app"></div>
+
+<script>
+(function(){
+
+/* ---------------- Data ---------------- */
+var CITY_DB = [
+  {name:"London", tz:"Europe/London", flag:"🇬🇧"},
+  {name:"New York", tz:"America/New_York", flag:"🇺🇸"},
+  {name:"Tokyo", tz:"Asia/Tokyo", flag:"🇯🇵"},
+  {name:"Dubai", tz:"Asia/Dubai", flag:"🇦🇪"},
+  {name:"Sydney", tz:"Australia/Sydney", flag:"🇦🇺"},
+  {name:"Singapore", tz:"Asia/Singapore", flag:"🇸🇬"},
+  {name:"San Francisco", tz:"America/Los_Angeles", flag:"🇺🇸"},
+  {name:"Paris", tz:"Europe/Paris", flag:"🇫🇷"},
+  {name:"Berlin", tz:"Europe/Berlin", flag:"🇩🇪"},
+  {name:"Moscow", tz:"Europe/Moscow", flag:"🇷🇺"},
+  {name:"Beijing", tz:"Asia/Shanghai", flag:"🇨🇳"},
+  {name:"Mumbai", tz:"Asia/Kolkata", flag:"🇮🇳"},
+  {name:"São Paulo", tz:"America/Sao_Paulo", flag:"🇧🇷"},
+  {name:"Toronto", tz:"America/Toronto", flag:"🇨🇦"},
+  {name:"Chicago", tz:"America/Chicago", flag:"🇺🇸"},
+  {name:"Hong Kong", tz:"Asia/Hong_Kong", flag:"🇭🇰"},
+  {name:"Seoul", tz:"Asia/Seoul", flag:"🇰🇷"},
+  {name:"Bangkok", tz:"Asia/Bangkok", flag:"🇹🇭"},
+  {name:"Cairo", tz:"Africa/Cairo", flag:"🇪🇬"},
+  {name:"Johannesburg", tz:"Africa/Johannesburg", flag:"🇿🇦"},
+  {name:"Mexico City", tz:"America/Mexico_City", flag:"🇲🇽"},
+  {name:"Istanbul", tz:"Europe/Istanbul", flag:"🇹🇷"},
+  {name:"Amsterdam", tz:"Europe/Amsterdam", flag:"🇳🇱"},
+  {name:"Auckland", tz:"Pacific/Auckland", flag:"🇳🇿"},
+  {name:"Helsinki", tz:"Europe/Helsinki", flag:"🇫🇮"},
+  {name:"Stockholm", tz:"Europe/Stockholm", flag:"🇸🇪"},
+  {name:"Madrid", tz:"Europe/Madrid", flag:"🇪🇸"},
+  {name:"Rome", tz:"Europe/Rome", flag:"🇮🇹"},
+  {name:"Zurich", tz:"Europe/Zurich", flag:"🇨🇭"},
+  {name:"Vancouver", tz:"America/Vancouver", flag:"🇨🇦"},
+  {name:"Denver", tz:"America/Denver", flag:"🇺🇸"},
+  {name:"Lagos", tz:"Africa/Lagos", flag:"🇳🇬"},
+  {name:"Riyadh", tz:"Asia/Riyadh", flag:"🇸🇦"},
+  {name:"Jakarta", tz:"Asia/Jakarta", flag:"🇮🇩"},
+  {name:"Manila", tz:"Asia/Manila", flag:"🇵🇭"},
+  {name:"Kuala Lumpur", tz:"Asia/Kuala_Lumpur", flag:"🇲🇾"},
+  {name:"Tel Aviv", tz:"Asia/Jerusalem", flag:"🇮🇱"},
+  {name:"Tehran", tz:"Asia/Tehran", flag:"🇮🇷"},
+  {name:"Buenos Aires", tz:"America/Argentina/Buenos_Aires", flag:"🇦🇷"},
+  {name:"Warsaw", tz:"Europe/Warsaw", flag:"🇵🇱"}
+];
+function cityByTz(tz){ for (var i=0;i<CITY_DB.length;i++){ if(CITY_DB[i].tz===tz) return CITY_DB[i]; } return {name:tz.split("/").pop().replace(/_/g," "), tz:tz, flag:"🌐"}; }
+
+/* ---------------- State ---------------- */
+var browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/London";
+var state = {
+  route: "dashboard",
+  homeTz: CITY_DB.some(function(c){return c.tz===browserTz;}) ? browserTz : "Europe/London",
+  pinned: [],
+  clockQuery: "",
+  modal: null,        // {mode: 'pin'|'home'|'source'|'target', query:''}
+  convertSource: null,
+  convertTarget: null,
+  convertMinutes: null, // minutes from midnight, source local time
+  toast: null
+};
+// seed defaults excluding home
+(function seed(){
+  var defaults = ["America/New_York","Asia/Tokyo","Asia/Dubai","Australia/Sydney","Asia/Singapore"];
+  defaults.forEach(function(tz){ if(tz!==state.homeTz) state.pinned.push(tz); });
+  state.convertSource = state.homeTz;
+  state.convertTarget = state.pinned[0] || "Asia/Tokyo";
+  var now = new Date();
+  state.convertMinutes = localMinutesNow(state.homeTz, now);
+})();
+
+/* ---------------- Time helpers ---------------- */
+function offsetMinutes(tz, date){
+  date = date || new Date();
+  var dtf = new Intl.DateTimeFormat("en-US", {timeZone: tz, hour12:false, year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  var parts = {};
+  dtf.formatToParts(date).forEach(function(p){ if(p.type!=="literal") parts[p.type]=parseInt(p.value,10); });
+  var h = parts.hour===24?0:parts.hour;
+  var asUTC = Date.UTC(parts.year, parts.month-1, parts.day, h, parts.minute, parts.second);
+  return Math.round((asUTC - date.getTime())/60000);
+}
+function localMinutesNow(tz, date){
+  date = date || new Date();
+  var off = offsetMinutes(tz, date);
+  var totalMin = Math.floor(date.getTime()/60000) + off;
+  return ((totalMin % 1440) + 1440) % 1440;
+}
+function fmtTime(tz, date){
+  return new Intl.DateTimeFormat("en-US", {timeZone: tz, hour:"numeric", minute:"2-digit", hour12:true}).format(date||new Date());
+}
+function fmtTimeParts(tz, date){
+  var s = fmtTime(tz, date); // "9:45 AM"
+  var m = s.match(/^(\d{1,2}:\d{2})\s?(AM|PM)$/i);
+  return m ? {time:m[1], period:m[2].toUpperCase()} : {time:s, period:""};
+}
+function fmtWeekday(tz, date){
+  return new Intl.DateTimeFormat("en-US", {timeZone: tz, weekday:"long", month:"long", day:"numeric"}).format(date||new Date());
+}
+function dateKey(tz, date){
+  return new Intl.DateTimeFormat("en-CA", {timeZone: tz, year:"numeric",month:"2-digit",day:"2-digit"}).format(date||new Date());
+}
+function dayLabel(tz){
+  var now = new Date();
+  var a = dateKey(state.homeTz, now), b = dateKey(tz, now);
+  if (a===b) return "TODAY";
+  return b > a ? "TOMORROW" : "YESTERDAY";
+}
+function offsetLabelFromHome(tz, date){
+  var diff = (offsetMinutes(tz,date) - offsetMinutes(state.homeTz,date))/60;
+  if (Math.abs(diff) < 0.001) return "SAME TIME";
+  var sign = diff>0 ? "+" : "";
+  var val = (Math.round(diff*2)/2);
+  var str = (val % 1 === 0) ? val.toFixed(0) : val.toFixed(1);
+  return sign+str+" HRS";
+}
+function utcOffsetLabel(tz, date){
+  var m = offsetMinutes(tz, date||new Date());
+  var sign = m>=0 ? "+" : "-";
+  m = Math.abs(m);
+  var h = Math.floor(m/60), mm = m%60;
+  return "UTC"+sign+h+(mm?":"+String(mm).padStart(2,"0"):":00");
+}
+function hourStatus(hourFloat){ // 0-24 local hour -> working/personal/sleeping
+  if (hourFloat>=9 && hourFloat<17) return "working";
+  if ((hourFloat>=7 && hourFloat<9) || (hourFloat>=17 && hourFloat<22)) return "personal";
+  return "sleeping";
+}
+function iconForHour(hourFloat){
+  return (hourFloat>=6 && hourFloat<18) ? "clear_day" : "bedtime";
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+/* ---------------- Toast ---------------- */
+var toastTimer = null;
+function showToast(msg){
+  state.toast = msg;
+  render();
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ state.toast = null; render(); }, 2500);
+}
+
+/* ---------------- Nav ---------------- */
+var NAV_ITEMS = [
+  {route:"dashboard", icon:"dashboard", label:"Dashboard"},
+  {route:"clock", icon:"schedule", label:"Clock"},
+  {route:"convert", icon:"swap_horiz", label:"Convert"}
+];
+
+function renderHeader(){
+  var home = cityByTz(state.homeTz);
+  return '' +
+  '<header class="fixed top-0 left-0 w-full z-40 bg-glass-fill backdrop-blur-2xl border-b border-glass-border flex justify-between items-center px-margin-mobile md:px-margin-desktop h-16">' +
+    '<button data-action="open-home-modal" class="flex items-center gap-2 hover:opacity-80 active:scale-95 transition-transform">' +
+      '<span class="material-symbols-outlined text-primary" style="font-variation-settings:\'FILL\' 1;">location_on</span>' +
+      '<h1 class="text-headline-lg-mobile font-semibold text-on-surface truncate max-w-[55vw]">'+escapeHtml(home.flag+" "+home.name)+', '+utcOffsetLabel(state.homeTz)+'</h1>' +
+    '</button>' +
+    '<button data-action="open-home-modal" class="w-10 h-10 flex items-center justify-center rounded-full glass-panel hover:opacity-80 active:scale-95 transition-transform" aria-label="Change home city">' +
+      '<span class="material-symbols-outlined text-on-surface-variant">settings</span>' +
+    '</button>' +
+  '</header>';
+}
+
+function renderDesktopNav(){
+  var home = cityByTz(state.homeTz);
+  var items = NAV_ITEMS.map(function(it){
+    var active = state.route===it.route;
+    return '<li><a href="#'+it.route+'" data-action="go" data-route="'+it.route+'" class="nav-link flex items-center gap-4 px-4 py-3 rounded-lg transition-all '+(active?'active':'text-on-surface-variant hover:text-primary hover:bg-glass-fill')+'">' +
+      '<span class="material-symbols-outlined" style="'+(active?"font-variation-settings:'FILL' 1;":'')+'">'+it.icon+'</span>' +
+      '<span>'+it.label+'</span></a></li>';
+  }).join("");
+  return '<nav class="hidden md:flex flex-col w-[240px] h-screen sticky top-0 bg-surface-container-lowest border-r border-glass-border px-4 py-8 z-30">' +
+    '<div class="text-2xl font-semibold text-primary mb-12 px-2 truncate">'+escapeHtml(home.flag+" "+home.name)+'</div>' +
+    '<ul class="flex flex-col gap-2">'+items+'</ul>' +
+  '</nav>';
+}
+
+function renderBottomNav(){
+  var items = NAV_ITEMS.map(function(it){
+    var active = state.route===it.route;
+    return '<a href="#'+it.route+'" data-action="go" data-route="'+it.route+'" class="nav-link flex flex-col items-center justify-center gap-1 rounded-full px-4 py-2 transition-all active:scale-90 '+(active?'active':'text-on-surface-variant hover:text-primary')+'">' +
+      '<span class="material-symbols-outlined" style="'+(active?"font-variation-settings:'FILL' 1;":'')+'">'+it.icon+'</span>' +
+      '<span class="text-[10px] tracking-wider uppercase">'+it.label+'</span></a>';
+  }).join("");
+  return '<nav class="md:hidden fixed bottom-0 left-0 w-full z-40 flex justify-around items-center px-2 pb-6 pt-2 bg-glass-fill backdrop-blur-2xl border-t border-glass-border">'+items+'</nav>';
+}
+
+/* ---------------- Dashboard ---------------- */
+function cityCard(tz, opts){
+  opts = opts || {};
+  var city = cityByTz(tz);
+  var now = new Date();
+  var t = fmtTimeParts(tz, now);
+  var hourFloat = localMinutesNow(tz, now)/60;
+  var icon = iconForHour(hourFloat);
+  var removable = opts.removable !== false;
+  return '<div class="glass-panel rounded-3xl p-6 flex flex-col justify-between h-44 relative overflow-hidden group">' +
+    '<div class="absolute inset-0 bg-gradient-to-br from-carbon-blue/20 to-transparent pointer-events-none"></div>' +
+    (removable ? '<button data-action="remove-pin" data-tz="'+tz+'" aria-label="Remove city" class="absolute top-4 right-4 z-20 w-7 h-7 rounded-full bg-black/30 hover:bg-black/60 flex items-center justify-center text-on-surface-variant hover:text-error transition-colors"><span class="material-symbols-outlined text-[16px]">close</span></button>' : '') +
+    '<div class="flex justify-between items-start z-10 relative pr-6">' +
+      '<div class="flex flex-col cursor-pointer" data-action="go" data-route="clock">' +
+        '<h4 class="text-headline-lg text-xl font-medium text-on-surface">'+city.flag+' '+escapeHtml(city.name)+'</h4>' +
+        '<span class="text-label-caps text-on-surface-variant mt-1">'+utcOffsetLabel(tz)+'</span>' +
+      '</div>' +
+      '<span class="material-symbols-outlined text-primary-fixed" style="font-variation-settings:\'FILL\' 1;">'+icon+'</span>' +
+    '</div>' +
+    '<div class="flex justify-between items-end z-10 relative">' +
+      '<div class="text-time-display text-on-surface" data-tz="'+tz+'" data-field="time">'+t.time+' <span class="text-lg text-on-surface-variant ml-1 uppercase" data-tz="'+tz+'" data-field="period">'+t.period+'</span></div>' +
+      '<div class="px-3 py-1 rounded-full bg-carbon-blue/40 border border-glass-border">' +
+        '<span class="text-label-caps text-primary" data-tz="'+tz+'" data-field="diff">'+offsetLabelFromHome(tz)+'</span>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+}
+
+function renderDashboard(){
+  var now = new Date();
+  var hour = now.getHours ? new Date(now.getTime()).toLocaleString : null;
+  var homeHour = parseInt(new Intl.DateTimeFormat("en-US",{timeZone:state.homeTz,hour:"numeric",hour12:false}).format(now),10);
+  var greeting = homeHour < 5 ? "Working late" : homeHour < 12 ? "Good morning" : homeHour < 18 ? "Good afternoon" : "Good evening";
+  var t = fmtTimeParts(state.homeTz, now);
+  var cards = state.pinned.map(function(tz){ return cityCard(tz); }).join("");
+  var empty = state.pinned.length === 0 ? '<div class="col-span-full text-center py-12 text-on-surface-variant">No pinned cities yet — add one to track it here.</div>' : "";
+  return '<section class="flex flex-col items-start justify-center pt-8 pb-10 w-full fade-in">' +
+      '<p class="text-headline-lg-mobile text-on-surface-variant mb-2">'+greeting+'</p>' +
+      '<div class="flex items-baseline gap-4">' +
+        '<h2 class="huge-time" data-tz="'+state.homeTz+'" data-field="hero-time">'+t.time+'</h2>' +
+        '<span class="text-headline-lg text-primary tracking-widest uppercase" data-tz="'+state.homeTz+'" data-field="hero-period">'+t.period+'</span>' +
+      '</div>' +
+      '<p class="text-body-lg text-on-surface-variant mt-2 tracking-wide" data-tz="'+state.homeTz+'" data-field="hero-date">'+fmtWeekday(state.homeTz, now)+'</p>' +
+    '</section>' +
+    '<section class="w-full flex flex-col gap-4 pb-8">' +
+      '<div class="flex justify-between items-end w-full mb-2">' +
+        '<h3 class="text-headline-lg-mobile text-on-surface">Pinned Locations</h3>' +
+        '<button data-action="open-modal" data-mode="pin" class="text-label-caps text-primary hover:text-primary-fixed uppercase tracking-widest flex items-center gap-1 transition-colors">' +
+          '<span class="material-symbols-outlined text-[16px]">add</span> Add City</button>' +
+      '</div>' +
+      '<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">'+cards+empty+'</div>' +
+    '</section>';
+}
+
+/* ---------------- Clock (list) view ---------------- */
+function renderClock(query){
+  query = query || "";
+  var all = [state.homeTz].concat(state.pinned);
+  var rows = all.filter(function(tz){
+    if(!query) return true;
+    var c = cityByTz(tz);
+    return c.name.toLowerCase().indexOf(query.toLowerCase()) !== -1;
+  }).map(function(tz){
+    var city = cityByTz(tz);
+    var now = new Date();
+    var t = fmtTimeParts(tz, now);
+    var hourFloat = localMinutesNow(tz, now)/60;
+    var isHome = tz === state.homeTz;
+    return '<div class="glass-panel rounded-2xl p-4 md:p-6 flex items-center justify-between hover:bg-white/[0.04] transition-colors cursor-pointer group" data-action="go" data-route="convert" data-set-target="'+tz+'">' +
+      '<div class="flex flex-col gap-1 min-w-0">' +
+        '<div class="flex items-center gap-3">' +
+          '<span class="text-headline-lg-mobile md:text-headline-lg text-on-surface group-hover:text-primary transition-colors truncate">'+city.flag+' '+escapeHtml(city.name)+(isHome?' <span class="text-primary text-xs align-middle">(home)</span>':'')+'</span>' +
+        '</div>' +
+        '<div class="flex items-center gap-2 mt-1 flex-wrap">' +
+          '<span class="bg-carbon-blue/50 text-primary px-3 py-1 rounded-full text-label-caps">'+dayLabel(tz)+(isHome?'':', '+offsetLabelFromHome(tz))+'</span>' +
+          '<span class="text-on-surface-variant text-body-md flex items-center gap-1"><span class="material-symbols-outlined text-sm">public</span> '+utcOffsetLabel(tz)+'</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="flex items-center gap-3 shrink-0">' +
+        (isHome ? '' : '<button data-action="remove-pin" data-tz="'+tz+'" aria-label="Remove" class="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-on-surface-variant hover:text-error transition-colors"><span class="material-symbols-outlined text-[18px]">close</span></button>') +
+        '<div class="text-right">' +
+          '<span class="text-time-display text-2xl md:text-time-display text-on-surface block" data-tz="'+tz+'" data-field="time">'+t.time+'</span>' +
+          '<span class="text-on-surface-variant text-body-md" data-tz="'+tz+'" data-field="period">'+t.period+'</span>' +
+        '</div>' +
+        '<span class="material-symbols-outlined text-3xl '+(hourFloat>=6&&hourFloat<18?'text-primary':'text-secondary')+'">'+iconForHour(hourFloat)+'</span>' +
+      '</div>' +
+    '</div>';
+  }).join("");
+  if(!rows) rows = '<div class="text-center py-16 text-on-surface-variant">No cities match "'+escapeHtml(query)+'".</div>';
+  return '<section class="w-full">' +
+      '<div class="relative w-full md:max-w-2xl mx-auto">' +
+        '<span class="material-symbols-outlined absolute left-5 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>' +
+        '<input id="clock-search" value="'+escapeHtml(query)+'" data-action="search" class="w-full rounded-full py-4 pl-14 pr-6 bg-white/5 border border-white/10 focus:border-primary/50 focus:bg-white/[0.08] transition-all text-on-surface placeholder:text-on-surface-variant focus:outline-none" placeholder="Search your cities..." type="text"/>' +
+      '</div>' +
+    '</section>' +
+    '<section class="flex flex-col gap-3 mt-6 pb-24">'+rows+'</section>' +
+    '<button data-action="open-modal" data-mode="pin" class="fixed bottom-28 md:bottom-12 right-6 md:right-12 w-16 h-16 rounded-full bg-gradient-to-br from-primary to-carbon-blue text-on-primary-container shadow-[0_0_30px_rgba(0,128,128,0.4)] flex items-center justify-center hover:scale-105 active:scale-95 transition-all z-40" aria-label="Add city">' +
+      '<span class="material-symbols-outlined text-3xl">add</span></button>';
+}
+
+/* ---------------- Convert view ---------------- */
+function cityPicker(label, tz, mode){
+  var city = cityByTz(tz);
+  return '<div class="flex-1">' +
+    '<label class="text-label-caps text-on-surface-variant mb-2 block">'+label+'</label>' +
+    '<button data-action="open-modal" data-mode="'+mode+'" class="w-full flex items-center justify-between bg-surface-container-low rounded-lg p-4 border border-transparent hover:border-primary/50 transition-colors">' +
+      '<div class="text-left">' +
+        '<div class="text-headline-lg-mobile">'+city.flag+' '+escapeHtml(city.name)+'</div>' +
+        '<div class="text-body-md text-on-surface-variant">'+utcOffsetLabel(tz)+'</div>' +
+      '</div>' +
+      '<span class="material-symbols-outlined text-on-surface-variant">expand_more</span>' +
+    '</button></div>';
+}
+
+function renderConvert(){
+  var srcTz = state.convertSource, tgtTz = state.convertTarget;
+  var minutes = state.convertMinutes;
+  var srcOffset = offsetMinutes(srcTz), tgtOffset = offsetMinutes(tgtTz);
+  var diffMin = tgtOffset - srcOffset;
+  var baseUtcMinutes = minutes - srcOffset;
+  var tgtMinutesRaw = baseUtcMinutes + tgtOffset;
+  var dayShift = Math.floor(tgtMinutesRaw / 1440);
+  var tgtMinutes = ((tgtMinutesRaw % 1440) + 1440) % 1440;
+  function minutesToLabel(m){
+    var h = Math.floor(m/60), mm = m%60;
+    var period = h>=12 ? "PM" : "AM";
+    var h12 = h%12; if(h12===0) h12=12;
+    return h12+":"+String(mm).padStart(2,"0")+" "+period;
+  }
+  var srcLabel = minutesToLabel(minutes);
+  var tgtLabel = minutesToLabel(tgtMinutes);
+  var tgtDayText = dayShift===0 ? "TODAY" : dayShift>0 ? "+"+dayShift+" DAY" : dayShift+" DAY";
+  var tgtHourFloat = tgtMinutes/60;
+  var status = hourStatus(tgtHourFloat);
+  var statusLabel = status==="working" ? "WORKING HOURS" : status==="personal" ? "PERSONAL TIME" : "OUTSIDE HOURS (ASLEEP)";
+  var statusColor = status==="working" ? "text-working" : status==="personal" ? "text-tertiary-fixed-dim" : "text-sleeping";
+  var statusIcon = status==="working" ? "work" : status==="personal" ? "self_improvement" : "nightlight";
+  var diffHrs = diffMin/60;
+  var diffLabel = (diffHrs>=0?"+":"")+((diffHrs%1===0)?diffHrs.toFixed(0):diffHrs.toFixed(1))+" HRS";
+  var pct = (minutes/1439*100).toFixed(2);
+
+  var others = [state.homeTz].concat(state.pinned).filter(function(tz){ return tz!==srcTz && tz!==tgtTz; });
+  var seen = {};
+  var compareRows = others.filter(function(tz){ if(seen[tz]) return false; seen[tz]=true; return true; }).map(function(tz){
+    var off = offsetMinutes(tz);
+    var mRaw = baseUtcMinutes + off;
+    var shift = Math.floor(mRaw/1440);
+    var m = ((mRaw%1440)+1440)%1440;
+    var city = cityByTz(tz);
+    var st = hourStatus(m/60);
+    var dot = st==="working" ? "bg-working" : st==="personal" ? "bg-tertiary-fixed-dim" : "bg-sleeping";
+    return '<div class="flex items-center justify-between p-4 rounded-lg hover:bg-white/5 transition-colors border border-transparent hover:border-glass-border">' +
+      '<div class="flex items-center gap-4">' +
+        '<div class="w-2 h-2 rounded-full '+dot+'"></div>' +
+        '<div><div class="text-body-lg">'+city.flag+' '+escapeHtml(city.name)+'</div><div class="text-label-caps text-on-surface-variant">'+utcOffsetLabel(tz)+'</div></div>' +
+      '</div>' +
+      '<div class="text-right"><div class="text-2xl font-light">'+minutesToLabel(m)+'</div><div class="text-label-caps text-on-surface-variant">'+(shift===0?"TODAY":shift>0?"+"+shift+" DAY":shift+" DAY")+'</div></div>' +
+    '</div>';
+  }).join("");
+  if(!compareRows) compareRows = '<p class="text-on-surface-variant text-center py-6">Pin more cities to compare them here.</p>';
+
+  return '<div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-8 fade-in">' +
+      '<div><h2 class="text-display-lg text-on-surface mb-2">Convert</h2><p class="text-body-lg text-on-surface-variant">Drag the slider to find the perfect meeting time.</p></div>' +
+    '</div>' +
+    '<div class="bg-glass-fill border border-glass-border rounded-xl p-4 md:p-8 backdrop-blur-2xl shadow-[0px_20px_40px_rgba(0,0,0,0.5)]">' +
+      '<div class="flex flex-col md:flex-row gap-6 mb-8 items-start">' +
+        cityPicker("SOURCE", srcTz, "source") +
+        '<div class="hidden md:flex items-center justify-center pt-9"><button data-action="swap" class="material-symbols-outlined text-primary text-3xl hover:rotate-180 transition-transform duration-300" aria-label="Swap cities">swap_horiz</button></div>' +
+        '<div class="md:hidden w-full flex justify-center"><button data-action="swap" class="material-symbols-outlined text-primary text-2xl" aria-label="Swap cities">swap_vert</button></div>' +
+        cityPicker("TARGET", tgtTz, "target") +
+      '</div>' +
+      '<div class="py-6 border-y border-glass-border">' +
+        '<input type="range" min="0" max="1439" step="5" value="'+minutes+'" data-action="scrub" class="time-slider" style="--pct:'+pct+'%" aria-label="Source time of day"/>' +
+        '<div class="flex justify-between text-label-caps text-on-surface-variant mt-2"><span>12:00 AM</span><span>12:00 PM</span><span>11:55 PM</span></div>' +
+      '</div>' +
+      '<div class="mt-8 flex flex-col sm:flex-row justify-between items-center gap-4 bg-surface-container-highest/40 rounded-lg p-6">' +
+        '<div class="text-center flex-1"><div class="text-time-display text-on-surface">'+srcLabel+'</div><div class="text-label-caps text-on-surface-variant mt-1">'+escapeHtml(cityByTz(srcTz).name)+' · TODAY</div></div>' +
+        '<div class="flex flex-col items-center gap-1 mx-4">' +
+          '<span class="text-label-caps text-on-surface-variant">'+diffLabel+'</span>' +
+          '<div class="h-px w-16 bg-glass-border"></div>' +
+          '<span class="text-label-caps '+statusColor+' flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">'+statusIcon+'</span> '+statusLabel+'</span>' +
+        '</div>' +
+        '<div class="text-center flex-1"><div class="text-time-display text-primary">'+tgtLabel+'</div><div class="text-label-caps text-primary mt-1">'+escapeHtml(cityByTz(tgtTz).name)+' · '+tgtDayText+'</div></div>' +
+      '</div>' +
+      '<div class="mt-10"><h3 class="text-label-caps text-on-surface-variant mb-4">OTHER PINNED CITIES</h3><div class="space-y-2">'+compareRows+'</div></div>' +
+    '</div>';
+}
+
+/* ---------------- Modal ---------------- */
+function renderModal(){
+  if(!state.modal) return "";
+  var mode = state.modal.mode;
+  var query = state.modal.query || "";
+  var titleMap = {pin:"Add a city", home:"Set home city", source:"Choose source city", target:"Choose target city"};
+  var excluded = {};
+  if(mode==="pin") state.pinned.concat([state.homeTz]).forEach(function(tz){excluded[tz]=true;});
+  if(mode==="source") excluded[state.convertTarget]=true;
+  if(mode==="target") excluded[state.convertSource]=true;
+
+  var results = CITY_DB.filter(function(c){
+    if (query && c.name.toLowerCase().indexOf(query.toLowerCase())===-1) return false;
+    return true;
+  }).map(function(c){
+    var disabled = !!excluded[c.tz];
+    return '<button '+(disabled?'disabled':'data-action="pick-city" data-tz="'+c.tz+'"')+' class="w-full flex items-center justify-between p-4 rounded-lg text-left transition-colors '+(disabled?'opacity-30 cursor-not-allowed':'hover:bg-white/5 cursor-pointer')+'">' +
+      '<span class="flex items-center gap-3"><span class="text-xl">'+c.flag+'</span><span>'+escapeHtml(c.name)+'</span></span>' +
+      '<span class="text-label-caps text-on-surface-variant">'+utcOffsetLabel(c.tz)+'</span>' +
+    '</button>';
+  }).join("");
+  if(!results) results = '<p class="text-center text-on-surface-variant py-8">No cities found.</p>';
+
+  return '<div class="fixed inset-0 z-50 flex items-end md:items-center justify-center bg-black/60 backdrop-blur-sm" data-action="dismiss-backdrop">' +
+    '<div class="modal-box bg-surface-container-lowest border border-glass-border rounded-t-3xl md:rounded-2xl w-full md:w-[480px] max-h-[80vh] flex flex-col">' +
+      '<div class="flex items-center justify-between p-6 border-b border-glass-border">' +
+        '<h3 class="text-headline-lg-mobile text-on-surface">'+titleMap[mode]+'</h3>' +
+        '<button data-action="close-modal" class="w-9 h-9 rounded-full hover:bg-white/10 flex items-center justify-center" aria-label="Close"><span class="material-symbols-outlined">close</span></button>' +
+      '</div>' +
+      '<div class="p-4">' +
+        '<div class="relative">' +
+          '<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span>' +
+          '<input id="modal-search" autofocus value="'+escapeHtml(query)+'" data-action="modal-search" class="w-full rounded-full py-3 pl-11 pr-4 bg-white/5 border border-white/10 focus:border-primary/50 text-on-surface focus:outline-none" placeholder="Search cities..." type="text"/>' +
+        '</div>' +
+      '</div>' +
+      '<div class="overflow-y-auto px-2 pb-4 flex-1">'+results+'</div>' +
+    '</div>' +
+  '</div>';
+}
+
+/* ---------------- Toast ---------------- */
+function renderToast(){
+  if(!state.toast) return "";
+  return '<div class="toast fixed bottom-24 md:bottom-8 left-1/2 z-50 bg-surface-container-high border border-glass-border rounded-full px-6 py-3 text-body-md text-on-surface shadow-lg">'+escapeHtml(state.toast)+'</div>';
+}
+
+/* ---------------- Main render ---------------- */
+function renderView(){
+  switch(state.route){
+    case "clock": return renderClock(state.clockQuery||"");
+    case "convert": return renderConvert();
+    default: return renderDashboard();
+  }
+}
+
+function render(){
+  var html = renderHeader() +
+    '<div class="flex w-full">' +
+      renderDesktopNav() +
+      '<main class="flex-1 w-full max-w-7xl mx-auto pt-24 px-margin-mobile md:px-margin-desktop pb-32 md:pb-16">' + renderView() + '</main>' +
+    '</div>' +
+    renderBottomNav() +
+    renderModal() +
+    renderToast();
+  document.getElementById("app").innerHTML = html;
+
+  // restore focus to search inputs if a modal/search was mid-typing
+  if(state.route==="clock" && state._focusClockSearch){
+    var el = document.getElementById("clock-search");
+    if(el){ el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+  }
+  if(state.modal && state._focusModalSearch){
+    var m = document.getElementById("modal-search");
+    if(m){ m.focus(); m.setSelectionRange(m.value.length, m.value.length); }
+  }
+}
+
+/* ---------------- Live tick (lightweight DOM update, no full rerender) ---------------- */
+function tick(){
+  document.querySelectorAll("[data-tz][data-field]").forEach(function(el){
+    var tz = el.getAttribute("data-tz");
+    var field = el.getAttribute("data-field");
+    var now = new Date();
+    if(field==="time" || field==="hero-time"){
+      el.textContent = fmtTimeParts(tz, now).time;
+    } else if(field==="period" || field==="hero-period"){
+      el.textContent = fmtTimeParts(tz, now).period;
+    } else if(field==="diff"){
+      el.textContent = offsetLabelFromHome(tz, now);
+    } else if(field==="hero-date"){
+      el.textContent = fmtWeekday(tz, now);
+    }
+  });
+}
+
+/* ---------------- Event delegation ---------------- */
+document.addEventListener("click", function(e){
+  var t = e.target.closest("[data-action]");
+  if(!t) return;
+  var action = t.getAttribute("data-action");
+
+  if(action==="go"){
+    e.preventDefault();
+    state.route = t.getAttribute("data-route");
+    var setTarget = t.getAttribute("data-set-target");
+    if(setTarget){ state.convertTarget = setTarget; }
+    state.clockQuery = "";
+    render();
+  } else if(action==="open-modal"){
+    state.modal = {mode: t.getAttribute("data-mode"), query:""};
+    state._focusModalSearch = true;
+    render();
+  } else if(action==="open-home-modal"){
+    state.modal = {mode:"home", query:""};
+    state._focusModalSearch = true;
+    render();
+  } else if(action==="close-modal"){
+    state.modal = null;
+    render();
+  } else if(action==="dismiss-backdrop"){
+    if(e.target !== t) return; // click started inside the modal box, not the dimmed backdrop
+    state.modal = null;
+    render();
+  } else if(action==="pick-city"){
+    var tz = t.getAttribute("data-tz");
+    var mode = state.modal.mode;
+    if(mode==="pin"){
+      if(state.pinned.indexOf(tz)===-1) state.pinned.push(tz);
+      showToast(cityByTz(tz).name+" added to pinned locations");
+    } else if(mode==="home"){
+      var oldHome = state.homeTz;
+      if (state.pinned.indexOf(tz)!==-1) state.pinned = state.pinned.filter(function(x){return x!==tz;});
+      state.homeTz = tz;
+      if (oldHome!==tz && state.pinned.indexOf(oldHome)===-1) state.pinned.unshift(oldHome);
+      state.convertSource = tz;
+      state.convertMinutes = localMinutesNow(tz);
+      showToast("Home set to "+cityByTz(tz).name);
+    } else if(mode==="source"){
+      state.convertSource = tz;
+      state.convertMinutes = localMinutesNow(tz);
+      showToast("Source set to "+cityByTz(tz).name);
+    } else if(mode==="target"){
+      state.convertTarget = tz;
+      showToast("Target set to "+cityByTz(tz).name);
+    }
+    state.modal = null;
+    render();
+  } else if(action==="remove-pin"){
+    var rtz = t.getAttribute("data-tz");
+    state.pinned = state.pinned.filter(function(x){ return x!==rtz; });
+    if(state.convertTarget===rtz){ state.convertTarget = state.pinned[0] || state.homeTz; }
+    render();
+  } else if(action==="swap"){
+    var s = state.convertSource;
+    state.convertSource = state.convertTarget;
+    state.convertTarget = s;
+    state.convertMinutes = localMinutesNow(state.convertSource);
+    render();
+  }
+});
+
+document.addEventListener("input", function(e){
+  if(e.target.id==="clock-search"){
+    state.clockQuery = e.target.value;
+    state._focusClockSearch = true;
+    render();
+  } else if(e.target.id==="modal-search"){
+    state.modal.query = e.target.value;
+    state._focusModalSearch = true;
+    render();
+  } else if(e.target.matches('[data-action="scrub"]')){
+    state.convertMinutes = parseInt(e.target.value,10);
+    render();
+    var slider = document.querySelector('[data-action="scrub"]');
+    if(slider) slider.focus();
+  }
+});
+
+document.addEventListener("keydown", function(e){
+  if(e.key==="Escape" && state.modal){ state.modal = null; render(); }
+});
+
+/* ---------------- Boot ---------------- */
+render();
+setInterval(tick, 1000);
+
+})();
+</script>
+</body>
+</html>
